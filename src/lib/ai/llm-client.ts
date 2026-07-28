@@ -1,5 +1,5 @@
 import { createOpenAI } from '@ai-sdk/openai'
-import { streamText, generateText, generateObject } from 'ai'
+import { streamText, generateText } from 'ai'
 
 export const rundaocloud = createOpenAI({
   baseURL: process.env.LLM_BASE_URL || 'https://chat.rundaocloud.com/v1',
@@ -19,7 +19,7 @@ export async function streamLLM(prompt: string, systemPrompt?: string, options?:
     system: systemPrompt,
     prompt,
     temperature: options?.temperature ?? 0.8,
-    maxTokens: options?.maxTokens ?? 4096,
+    maxOutputTokens: options?.maxTokens ?? 4096,
     abortSignal: options?.abortSignal,
   })
   return result
@@ -35,7 +35,7 @@ export async function generateLLM(prompt: string, systemPrompt?: string, options
     system: systemPrompt,
     prompt,
     temperature: options?.temperature ?? 0.8,
-    maxTokens: options?.maxTokens ?? 4096,
+    maxOutputTokens: options?.maxTokens ?? 4096,
   })
   return result.text
 }
@@ -50,12 +50,12 @@ export async function generateJSONLLM<T>(prompt: string, systemPrompt?: string, 
     system: systemPrompt || '请严格以JSON格式输出，不要输出任何其他文字。',
     prompt,
     temperature: options?.temperature ?? 0.5,
-    maxTokens: options?.maxTokens ?? 4096,
+    maxOutputTokens: options?.maxTokens ?? 4096,
   })
-  
+
   // kimi-k2.6 may wrap JSON in markdown fences
   let text = result.text.trim()
   text = text.replace(/^```json\n?/, '').replace(/\n?```$/, '').trim()
-  
+
   return JSON.parse(text) as T
 }

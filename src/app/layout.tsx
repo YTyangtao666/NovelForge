@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import { Providers } from '@/components/providers'
 
 export const metadata: Metadata = {
   title: 'NovelForge — AI网文创作引擎',
@@ -14,7 +15,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN">
       <body className="bg-paper text-ink antialiased">
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   )
