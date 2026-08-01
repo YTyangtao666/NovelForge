@@ -5,6 +5,7 @@ import { getRecentMemory } from './recent-window'
 import { getMidReviewMemory } from './mid-review'
 import { getRemoteRecallMemory } from './remote-recall'
 import { getCharacterStates, getForeshadowingReminders } from './extensions'
+import { getVolumeContext } from './volume-context'
 
 export interface AssembledContext {
   systemPrompt: string
@@ -15,6 +16,7 @@ export interface AssembledContext {
   remoteRecall: string
   characterStates: string
   foreshadowingReminders: string
+  volumeContext: string
   toPrompt: () => string
 }
 
@@ -34,6 +36,7 @@ export async function assembleContext(novelId: string, chapterNum: number): Prom
     remoteRecall,
     characterStates,
     foreshadowingReminders,
+    volumeContext,
   ] = await Promise.all([
     getGlobalMemory(novelId),
     getChapterBrief(novelId, chapterNum),
@@ -42,6 +45,7 @@ export async function assembleContext(novelId: string, chapterNum: number): Prom
     getRemoteRecallMemory(novelId, chapterNum),
     getCharacterStates(novelId, chapterNum),
     getForeshadowingReminders(novelId, chapterNum),
+    getVolumeContext(novelId, chapterNum),
   ])
 
   const systemPrompt = `你是一位顶级网文作家，擅长写让人停不下来的爆款小说。你正在创作一部${novel.genre}题材的长篇网文《${novel.title}》。
@@ -77,10 +81,12 @@ export async function assembleContext(novelId: string, chapterNum: number): Prom
     remoteRecall,
     characterStates,
     foreshadowingReminders,
+    volumeContext,
     toPrompt() {
       let parts: string[] = []
 
       if (globalMemory) parts.push(globalMemory)
+      if (volumeContext) parts.push(volumeContext)
       if (chapterBrief) parts.push(chapterBrief)
       if (recentMemory) {
         parts.push('【前文记忆】\n' + recentMemory)

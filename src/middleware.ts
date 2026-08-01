@@ -1,9 +1,12 @@
-import { auth } from '@/lib/auth/config'
+import NextAuth from 'next-auth'
+import { authConfig } from '@/lib/auth/edge-config'
+
+const { auth } = NextAuth(authConfig)
 
 export default auth
 
 export const config = {
   matcher: [
-    '/((?!api/auth|login|register|_next/static|_next/image|favicon.ico).*)',
+    '/((?!api/auth|login|register|_next/static|_next/image|favicon.ico|$).*)',
   ],
 }

@@ -4,62 +4,244 @@
 
 @import './tokens.css';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-@layer base {
-  * {
-    border-color: var(--color-rule);
-  }
-
-  body {
-    background-color: var(--color-paper);
-    color: var(--color-ink);
-    font-family: var(--font-body);
-    font-weight: 400;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display);
-    font-weight: 600;
-    line-height: 1.15;
-    color: var(--color-ink);
-  }
-
-  ::selection {
-    background-color: oklch(75% 0.15 75 / 0.25);
-    color: var(--color-ink);
-  }
+/* === shadcn semantic tokens — direct values (no var() chaining) === */
+@theme {
+  --color-background: oklch(16% 0.012 270);
+  --color-foreground: oklch(95% 0.005 270);
+  --color-card: oklch(19% 0.015 270);
+  --color-card-foreground: oklch(95% 0.005 270);
+  --color-primary: oklch(68% 0.18 285);
+  --color-primary-foreground: oklch(95% 0.005 270);
+  --color-secondary: oklch(22% 0.018 270);
+  --color-secondary-foreground: oklch(75% 0.010 270);
+  --color-muted: oklch(22% 0.018 270);
+  --color-muted-foreground: oklch(58% 0.012 270);
+  --color-border: oklch(30% 0.015 270);
+  --color-input: oklch(30% 0.015 270);
+  --color-ring: oklch(68% 0.18 285);
+  --color-destructive: oklch(62% 0.20 25);
+  --radius-lg: 16px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
 }
 
-@layer utilities {
-  .font-display { font-family: var(--font-display); }
-  .font-body { font-family: var(--font-body); }
-  .font-mono { font-family: var(--font-mono); }
+/* === Reset === */
+*, *::before, *::after { box-sizing: border-box; }
 
-  .text-accent { color: var(--color-accent); }
-  .text-ink { color: var(--color-ink); }
-  .text-ink-2 { color: var(--color-ink-2); }
-  .text-muted { color: var(--color-muted); }
-  .text-faint { color: var(--color-faint); }
+html { color-scheme: dark; }
 
-  .bg-paper { background-color: var(--color-paper); }
-  .bg-paper-2 { background-color: var(--color-paper-2); }
-  .bg-paper-3 { background-color: var(--color-paper-3); }
-  .bg-paper-4 { background-color: var(--color-paper-4); }
-
-  .border-rule { border-color: var(--color-rule); }
-  .border-accent { border-color: var(--color-accent); }
+body {
+  background-color: oklch(16% 0.012 270);
+  color: oklch(95% 0.005 270);
+  font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+/* === Scrollbar === */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: oklch(35% 0.015 270 / 0.5);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover { background: oklch(45% 0.020 280 / 0.7); }
+
+/* === Selection === */
+::selection {
+  background: oklch(68% 0.18 285 / 0.30);
+  color: oklch(95% 0.005 270);
+}
+
+/* ========================================
+   CINEMATIC ANIMATIONS
+   ======================================== */
+
+/* Aurora gradient flow */
+@keyframes nf-aurora {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  33% { transform: translate(5%, -3%) rotate(2deg); }
+  66% { transform: translate(-3%, 4%) rotate(-1deg); }
+}
+.nf-aurora {
+  animation: nf-aurora 25s ease-in-out infinite;
+}
+
+/* Slow pulse glow */
+@keyframes nf-pulse-glow {
+  0%, 100% { opacity: 0.15; transform: scale(1); }
+  50% { opacity: 0.30; transform: scale(1.05); }
+}
+.nf-pulse-glow {
+  animation: nf-pulse-glow 8s ease-in-out infinite;
+}
+
+/* Fade in up */
+@keyframes nf-fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.nf-fade-up {
+  animation: nf-fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Stagger delays */
+.nf-delay-1 { animation-delay: 0.1s; }
+.nf-delay-2 { animation-delay: 0.2s; }
+.nf-delay-3 { animation-delay: 0.3s; }
+.nf-delay-4 { animation-delay: 0.4s; }
+.nf-delay-5 { animation-delay: 0.5s; }
+
+/* Shimmer text gradient */
+@keyframes nf-shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+.nf-shimmer-text {
+  background: linear-gradient(90deg,
+    oklch(68% 0.18 285) 0%,
+    oklch(78% 0.15 75) 50%,
+    oklch(68% 0.18 285) 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: nf-shimmer 4s linear infinite;
+}
+
+/* Gradient text static */
+.nf-gradient-text {
+  background: linear-gradient(135deg, oklch(72% 0.18 285), oklch(78% 0.15 75));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Glass card */
+.nf-glass {
+  background: oklch(20% 0.015 270 / 0.60);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid oklch(45% 0.020 280 / 0.20);
+}
+
+/* Glass card hover lift */
+.nf-glass-hover {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nf-glass-hover:hover {
+  background: oklch(24% 0.018 270 / 0.70);
+  border-color: oklch(55% 0.020 285 / 0.40);
+  transform: translateY(-4px);
+  box-shadow:
+    0 20px 40px -10px oklch(0% 0 0 / 0.50),
+    0 0 30px -5px oklch(68% 0.18 285 / 0.15);
+}
+
+/* Glow border */
+.nf-glow-border {
+  position: relative;
+}
+.nf-glow-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, oklch(68% 0.18 285 / 0.5), oklch(78% 0.15 75 / 0.3), transparent);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.nf-glow-border:hover::before { opacity: 1; }
+
+/* Typing dots */
+@keyframes nf-typing {
+  0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+.nf-typing-dot {
+  animation: nf-typing 1.4s ease-in-out infinite;
+}
+.nf-typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.nf-typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* Slide in from right */
+@keyframes nf-slide-right {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.nf-slide-right {
+  animation: nf-slide-right 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Scale in */
+@keyframes nf-scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.nf-scale-in {
+  animation: nf-scale-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Progress bar indeterminate */
+@keyframes nf-progress-indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.nf-progress-indeterminate {
+  animation: nf-progress-indeterminate 1.5s ease-in-out infinite;
+}
+
+/* Border rotate glow */
+@keyframes nf-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.nf-spin-slow {
+  animation: nf-spin-slow 20s linear infinite;
+}
+
+/* Grid pattern background */
+.nf-grid-bg {
+  background-image:
+    linear-gradient(oklch(30% 0.015 270 / 0.15) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(30% 0.015 270 / 0.15) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* Noise overlay */
+.nf-noise {
+  position: relative;
+}
+.nf-noise::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* Utility: truncate 2 lines */
+.nf-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Utility: truncate 3 lines */
+.nf-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Tab active underline */
+@keyframes nf-tab-underline {
+  from { width: 0; }
+  to { width: 100%; }
 }

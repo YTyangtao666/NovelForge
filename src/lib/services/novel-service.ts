@@ -3,6 +3,11 @@ import { prisma } from '@/lib/db/prisma'
 export interface CreateNovelInput {
   title: string
   genre?: string
+  worldSetting?: any
+  mainPlot?: any
+  targetChapters?: number
+  targetWords?: number
+  writingPov?: string
 }
 
 export interface UpdateNovelInput {
@@ -28,6 +33,11 @@ export async function createNovel(userId: string, input: CreateNovelInput) {
       userId,
       title: input.title.trim(),
       genre: input.genre || '玄幻',
+      worldSetting: input.worldSetting || {},
+      mainPlot: input.mainPlot || {},
+      targetChapters: input.targetChapters ?? 30,
+      targetWords: input.targetWords ?? 3000,
+      writingPov: input.writingPov || '第三人称限知',
     },
   })
 }

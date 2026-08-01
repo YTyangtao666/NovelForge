@@ -3,11 +3,12 @@ import Credentials from 'next-auth/providers/credentials'
 import { PrismaAdapter } from '@auth/prisma-adapter'
 import { prisma } from '@/lib/db/prisma'
 import { hashPassword, verifyPassword } from './password'
-import type { NextAuthConfig } from 'next-auth'
+import { authConfig } from './edge-config'
 
-export const authConfig = {
+const fullConfig = {
+  ...authConfig,
+  trustHost: true,
   adapter: PrismaAdapter(prisma),
-  session: { strategy: 'jwt' as const },
   providers: [
     Credentials({
       name: 'credentials',
@@ -39,22 +40,10 @@ export const authConfig = {
       },
     }),
   ],
-  callbacks: {
-    async session({ session, token }) {
-      if (session.user) {
-        session.user.id = token.sub!
-      }
-      return session
-    },
-  },
-  pages: {
-    signIn: '/login',
-  },
-} satisfies NextAuthConfig
+}
 
-export const { handlers, auth, signIn, signOut } = NextAuth(authConfig)
+export const { handlers, auth, signIn, signOut } = NextAuth(fullConfig)
 
-// Registration helper
 export async function registerUser(email: string, password: string, username: string) {
   const existing = await prisma.user.findUnique({ where: { email } })
   if (existing) throw new Error('该邮箱已被注册')

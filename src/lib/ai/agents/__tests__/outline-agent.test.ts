@@ -63,7 +63,7 @@ describe('outline agent', () => {
       storySynopsis: '废柴少年偶得黑剑',
     })
 
-    expect(result.title).toBe('剑破苍穹')
+    expect(result.setting?.title || "").toBe('剑破苍穹')
     expect(result.chapters).toHaveLength(3)
 
     const chapters = await prisma.chapter.findMany({
@@ -71,7 +71,7 @@ describe('outline agent', () => {
       orderBy: { chapterNumber: 'asc' },
     })
     expect(chapters).toHaveLength(3)
-    expect(chapters[0].title).toBe('初入修仙')
+    expect(chapters[0].title || "").toBe('初入修仙')
     expect(chapters[0].status).toBe('pending')
   })
 

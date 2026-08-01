@@ -23,6 +23,11 @@ export async function POST(req: NextRequest) {
     const novel = await createNovel(session.user.id, {
       title: body.title,
       genre: body.genre,
+      worldSetting: body.worldSetting,
+      mainPlot: body.mainPlot,
+      targetChapters: body.targetChapters,
+      targetWords: body.targetWords,
+      writingPov: body.writingPov,
     })
     return NextResponse.json(novel)
   } catch (e: any) {
