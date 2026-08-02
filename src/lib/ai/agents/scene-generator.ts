@@ -16,7 +16,7 @@ export function extractNovelText(text: string): string {
 
   // Meta-text line patterns — if a line matches, it and surrounding analysis blocks are skipped
   const metaPatterns: RegExp[] = [
-    /^(用户要求|用户说|用户提供|但用户|等等|我需要|让我|请撰写|关键约束|场景信息|场景内容|写作策略|前文回顾|前文记忆|前文状态|多视角处理|爽点结构|具体细节|构思|检查|字数|情绪检查|钩子|让我构思|让我写|我需要承接|所以场景|根据用户|让我重新梳理|林渊视角|陈炎视角|视角)/,
+    /^(用户要求|用户说|用户提供|但用户|等等|我需要|让我|请撰写|关键约束|关键要求|场景信息|场景内容|当前场景|写作策略|前文回顾|前文记忆|前文状态|多视角处理|爽点结构|具体细节|构思|检查|字数|情绪检查|钩子|让我构思|让我写|我需要承接|所以场景|根据用户|让我重新梳理|林渊视角|陈炎视角|视角|要求$|要求：)/,
     /^[-\d]\s*(严格遵守|保持与前文|多用具体的|人物对话|章节结尾|全书叙述|不要使用|只输出|避免使用|每\d|章首必须|场景\d|目标字数|第一句话|绝对禁止|地点|出场人物|核心事件|情绪基调|场景类型)/,
     /^(-\s*)?(宛如|不禁|微微一笑|缓缓说道|嘴角|眼中闪过).*[:：].*(无|有)/,
     /^[\d]+\s*[.、）)]/,
@@ -128,26 +128,13 @@ export function splitIntoScenes(outline: any): SceneOutline[] {
 }
 
 export function generateScenePrompt(scene: SceneOutline, ctx: SceneGenContext): string {
-  let prompt = `[任务] 你正在写一部长篇网文。现在直接续写第${ctx.chapterNum}章${ctx.chapterTitle ? '《' + ctx.chapterTitle + '》' : ''}的场景${scene.sequence}。
-
-[场景设定]
-地点：${scene.location}
-人物：${scene.characters.join('、')}
-核心事件：${scene.event}
-情绪基调：${scene.mood}
-场景类型：${scene.type}
-目标字数：${scene.targetWords}字
-
-`
+  let prompt = `续写小说正文。这是第${ctx.chapterNum}章的场景${scene.sequence}，发生在${scene.location}，出场人物有${scene.characters.join('、')}。核心事件是${scene.event}。情绪基调为${scene.mood}。这个场景写约${scene.targetWords}字。`
 
   if (ctx.previousScenesText) {
-    prompt += `[本章前文]\n${ctx.previousScenesText}\n\n[要求] 自然承接前文，不要复述。\n\n`
+    prompt += `\n\n前面已经写完的内容：\n${ctx.previousScenesText}\n\n接着上面的内容继续写，不要重复已经写过的情节。`
   }
 
-  prompt += `[要求]
-直接输出小说正文。第一句话必须是小说叙事，不要任何前言、分析、构思或说明。
-禁止输出思考过程、场景分析、写作策略、字数统计、禁用词检查。
-你就是作者，直接写故事。`
+  prompt += `\n\n直接写小说正文，第一句话就是故事内容。`
 
   return prompt
 }
